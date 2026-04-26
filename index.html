@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Pengajuan Tugas Akhir</title>
+  <style>
+    :root {
+      --lime: #d8ff5a;
+      --lime-dark: #b7ef22;
+      --ink: #17231b;
+      --soft-ink: rgba(23, 35, 27, 0.78);
+      --glass: rgba(238, 246, 239, 0.42);
+      --glass-strong: rgba(255, 255, 255, 0.35);
+      --glass-border: rgba(255, 255, 255, 0.52);
+      --field: rgba(255, 255, 255, 0.52);
+      --danger: #9f1239;
+      --success: #166534;
+      --info: #1e3a8a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(227, 234, 226, 0.82), rgba(165, 183, 150, 0.7)),
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.95), transparent 28%),
+        radial-gradient(circle at 90% 85%, rgba(139, 171, 89, 0.85), transparent 32%),
+        linear-gradient(145deg, #dfe9e3, #93a97e 60%, #6b864b);
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -28px;
+      z-index: -2;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.18) 0 1px, transparent 1px 72px),
+        linear-gradient(0deg, rgba(255,255,255,0.12) 0 1px, transparent 1px 68px),
+        radial-gradient(circle at 10% 18%, rgba(255,255,255,0.5), transparent 18%),
+        radial-gradient(circle at 80% 15%, rgba(173, 211, 113, 0.45), transparent 28%),
+        radial-gradient(circle at 20% 88%, rgba(255,255,255,0.42), transparent 28%);
+      filter: blur(14px);
+      opacity: 0.88;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(2px);
+    }
+
+    .page {
+      width: min(100%, 430px);
+      margin: 0 auto;
+    }
+
+    .phone-frame {
+      position: relative;
+      min-height: calc(100vh - 36px);
+      padding: 30px 24px;
+      border-radius: 48px;
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,0.55);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.22),
+        0 28px 80px rgba(25, 37, 25, 0.28);
+      backdrop-filter: blur(22px);
+      overflow: hidden;
+    }
+
+    .phone-frame::before,
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      border-radius: 42px;
+      border: 1px solid rgba(255,255,255,0.48);
+      inset: 14px;
+    }
+
+    .phone-frame::after {
+      inset: 30px 22px;
+      border-color: rgba(255,255,255,0.42);
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 34px 4px 24px;
+    }
+
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 32px;
+      background: rgba(255,255,255,0.34);
+      border: 1px solid rgba(255,255,255,0.66);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.42),
+        0 20px 45px rgba(31, 41, 55, 0.10);
+      font-size: 44px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.05;
+      letter-spacing: -0.06em;
+      color: var(--ink);
+      text-shadow: 0 3px 10px rgba(255,255,255,0.55);
+    }
+
+    .subtitle {
+      margin: 16px auto 0;
+      max-width: 330px;
+      color: var(--soft-ink);
+      font-size: 16px;
+      line-height: 1.62;
+    }
+
+    .panel {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.24);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        0 22px 60px rgba(24, 35, 27, 0.12);
+    }
+
+    .panel + .panel {
+      margin-top: 16px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(216, 255, 90, 0.46);
+      border: 1px solid rgba(216, 255, 90, 0.75);
+      color: #25330f;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .field {
+      margin-top: 13px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      color: rgba(23, 35, 27, 0.9);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.62);
+      border-radius: 18px;
+      padding: 13px 15px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink);
+      outline: none;
+      background: var(--field);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.42);
+      backdrop-filter: blur(14px);
+      transition: box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(23, 35, 27, 0.46);
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: rgba(216, 255, 90, 0.95);
+      background: rgba(255,255,255,0.66);
+      box-shadow:
+        0 0 0 4px rgba(216, 255, 90, 0.24),
+        inset 0 1px 0 rgba(255,255,255,0.56);
+    }
+
+    input[readonly] {
+      background: rgba(255,255,255,0.27);
+      color: rgba(23, 35, 27, 0.72);
+      cursor: not-allowed;
+    }
+
+    .hint {
+      display: block;
+      margin-top: 6px;
+      color: rgba(23, 35, 27, 0.58);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button,
+    .home-link {
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    button[type="submit"] {
+      color: #203000;
+      background: linear-gradient(135deg, var(--lime), #eaff7b);
+      box-shadow: 0 16px 35px rgba(178, 231, 37, 0.28);
+    }
+
+    button[type="reset"] {
+      color: var(--ink);
+      background: rgba(255,255,255,0.30);
+      border: 1px solid rgba(255,255,255,0.56);
+    }
+
+    button:hover,
+    .home-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(35, 46, 30, 0.14);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .62;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 18px;
+      color: #203000;
+      background: linear-gradient(135deg, var(--lime), #eaff7b);
+    }
+
+    .status {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.45;
+      background: rgba(255,255,255,0.35);
+      border: 1px solid rgba(255,255,255,0.62);
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.info {
+      color: var(--info);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .footer-note {
+      margin: 16px auto 0;
+      text-align: center;
+      max-width: 320px;
+      color: rgba(23, 35, 27, 0.64);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 460px) {
+      body {
+        padding: 10px;
+      }
+
+      .phone-frame {
+        min-height: calc(100vh - 20px);
+        padding: 22px 18px;
+        border-radius: 44px;
+      }
+
+      .hero {
+        padding-top: 30px;
+      }
+
+      .hero-icon {
+        width: 90px;
+        height: 90px;
+        border-radius: 30px;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      .subtitle {
+        font-size: 15px;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="phone-frame">
+      <div class="content">
+        <header class="hero">
+          <div class="hero-icon" aria-hidden="true">📝</div>
+          <h1>Skripsi</h1>
+          <p class="subtitle">Halaman ini digunakan untuk pengajuan tugas akhir. Masukkan NIM, judul skripsi, dan data pembimbing.</p>
+        </header>
+
+        <form id="taForm">
+          <section class="panel">
+            <div class="panel-title">
+              <h2>Data Mahasiswa</h2>
+              <span class="pill">Otomatis</span>
+            </div>
+
+            <div class="field">
+              <label for="nim">NIM</label>
+              <input id="nim" name="nim" type="text" list="nimList" placeholder="Masukkan NIM" autocomplete="off" required />
+              <span class="hint">Nama mahasiswa akan muncul otomatis jika NIM tersedia di TA Master Data.</span>
+            </div>
+
+            <div class="field">
+              <label for="nama">Nama Mahasiswa</label>
+              <input id="nama" name="nama" type="text" placeholder="Otomatis dari NIM" readonly required />
+            </div>
+
+            <div class="field">
+              <label for="judulSkripsi">Judul Skripsi</label>
+              <textarea id="judulSkripsi" name="judulSkripsi" placeholder="Tuliskan judul skripsi/tugas akhir" required></textarea>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>Pembimbing</h2>
+              <span class="pill">Dosen</span>
+            </div>
+
+            <div class="field">
+              <label for="pembimbing1">Pembimbing 1</label>
+              <input id="pembimbing1" name="pembimbing1" type="text" list="dosenList" placeholder="Ketik/pilih nama dosen" autocomplete="off" required />
+              <span class="hint">NIDN akan ikut terkirim otomatis, tetapi tidak ditampilkan pada formulir.</span>
+            </div>
+
+            <input id="nidnPembimbing1" name="nidnPembimbing1" type="hidden" required />
+
+            <div class="field">
+              <label for="pembimbing2">Pembimbing 2</label>
+              <input id="pembimbing2" name="pembimbing2" type="text" list="dosenList" placeholder="Ketik/pilih nama dosen" autocomplete="off" required />
+            </div>
+
+            <input id="nidnPembimbing2" name="nidnPembimbing2" type="hidden" required />
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <h2>Program Studi</h2>
+              <span class="pill">Kaprodi</span>
+            </div>
+
+            <div class="field">
+              <label for="kaprodi">Kaprodi</label>
+              <input id="kaprodi" name="kaprodi" type="text" list="dosenList" placeholder="Ketik/pilih nama kaprodi" autocomplete="off" required />
+            </div>
+
+            <input id="nidnKaprodi" name="nidnKaprodi" type="hidden" required />
+
+            <datalist id="nimList"></datalist>
+            <datalist id="dosenList"></datalist>
+
+            <div class="actions">
+              <button id="submitBtn" type="submit">Kirim Pengajuan</button>
+              <button type="reset">Bersihkan Form</button>
+            </div>
+
+            <div id="statusBox" class="status"></div>
+          </section>
+        </form>
+
+        <a class="home-link" href="./">← Kembali ke Beranda</a>
+        <p class="footer-note">NIDN pembimbing dan kaprodi disembunyikan pada tampilan, tetapi tetap ikut tersimpan saat pengajuan dikirim.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const APPS_SCRIPT_URL = "PASTE_URL_WEB_APP_APPS_SCRIPT_DI_SINI";
+
+    const form = document.getElementById("taForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    const nimInput = document.getElementById("nim");
+    const namaInput = document.getElementById("nama");
+    const nimList = document.getElementById("nimList");
+
+    const pembimbing1Input = document.getElementById("pembimbing1");
+    const nidnPembimbing1Input = document.getElementById("nidnPembimbing1");
+    const pembimbing2Input = document.getElementById("pembimbing2");
+    const nidnPembimbing2Input = document.getElementById("nidnPembimbing2");
+    const kaprodiInput = document.getElementById("kaprodi");
+    const nidnKaprodiInput = document.getElementById("nidnKaprodi");
+    const dosenList = document.getElementById("dosenList");
+
+    let mahasiswaMap = new Map();
+    let dosenMap = new Map();
+
+    function showStatus(message, type = "info") {
+      statusBox.textContent = message;
+      statusBox.className = `status show ${type}`;
+    }
+
+    function hideStatus() {
+      statusBox.textContent = "";
+      statusBox.className = "status";
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function loadMasterData() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PASTE_URL")) {
+        showStatus("URL Apps Script belum diisi pada file HTML.", "error");
+        return;
+      }
+
+      showStatus("Memuat master data mahasiswa dan dosen...", "info");
+
+      const callbackName = "handleMasterData";
+      const script = document.createElement("script");
+      script.src = `${APPS_SCRIPT_URL}?action=getMasterData&callback=${callbackName}&t=${Date.now()}`;
+      script.onerror = function () {
+        showStatus("Master data gagal dimuat. Periksa URL Apps Script dan izin deployment.", "error");
+      };
+      document.body.appendChild(script);
+    }
+
+    window.handleMasterData = function (payload) {
+      if (!payload || payload.status !== "success") {
+        showStatus(payload && payload.message ? payload.message : "Master data tidak valid.", "error");
+        return;
+      }
+
+      mahasiswaMap = new Map((payload.mahasiswa || []).map(item => [String(item.nim).trim(), String(item.nama).trim()]));
+      dosenMap = new Map((payload.dosen || []).map(item => [String(item.nama).trim(), String(item.nidn).trim()]));
+
+      nimList.innerHTML = (payload.mahasiswa || [])
+        .map(item => `<option value="${escapeHtml(item.nim)}">${escapeHtml(item.nama)}</option>`)
+        .join("");
+
+      dosenList.innerHTML = (payload.dosen || [])
+        .map(item => `<option value="${escapeHtml(item.nama)}">${escapeHtml(item.nidn)}</option>`)
+        .join("");
+
+      showStatus(`Master data berhasil dimuat: ${mahasiswaMap.size} mahasiswa dan ${dosenMap.size} dosen.`, "success");
+      setTimeout(hideStatus, 2200);
+    };
+
+    function updateNamaMahasiswa() {
+      const nim = nimInput.value.trim();
+      namaInput.value = mahasiswaMap.get(nim) || "";
+    }
+
+    function updateNidn(dosenInput, nidnInput) {
+      const namaDosen = dosenInput.value.trim();
+      nidnInput.value = dosenMap.get(namaDosen) || "";
+    }
+
+    nimInput.addEventListener("input", updateNamaMahasiswa);
+
+    pembimbing1Input.addEventListener("input", function () {
+      updateNidn(pembimbing1Input, nidnPembimbing1Input);
+    });
+
+    pembimbing2Input.addEventListener("input", function () {
+      updateNidn(pembimbing2Input, nidnPembimbing2Input);
+    });
+
+    kaprodiInput.addEventListener("input", function () {
+      updateNidn(kaprodiInput, nidnKaprodiInput);
+    });
+
+    form.addEventListener("reset", function () {
+      setTimeout(function () {
+        namaInput.value = "";
+        nidnPembimbing1Input.value = "";
+        nidnPembimbing2Input.value = "";
+        nidnKaprodiInput.value = "";
+        hideStatus();
+      }, 0);
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      updateNamaMahasiswa();
+      updateNidn(pembimbing1Input, nidnPembimbing1Input);
+      updateNidn(pembimbing2Input, nidnPembimbing2Input);
+      updateNidn(kaprodiInput, nidnKaprodiInput);
+
+      if (!namaInput.value.trim()) {
+        showStatus("NIM belum ditemukan pada TA Master Data.", "error");
+        nimInput.focus();
+        return;
+      }
+
+      if (!nidnPembimbing1Input.value.trim()) {
+        showStatus("NIDN Pembimbing 1 belum muncul. Pilih nama dosen dari master data.", "error");
+        pembimbing1Input.focus();
+        return;
+      }
+
+      if (!nidnPembimbing2Input.value.trim()) {
+        showStatus("NIDN Pembimbing 2 belum muncul. Pilih nama dosen dari master data.", "error");
+        pembimbing2Input.focus();
+        return;
+      }
+
+      if (!nidnKaprodiInput.value.trim()) {
+        showStatus("NIDN Kaprodi belum muncul. Pilih nama kaprodi dari master data.", "error");
+        kaprodiInput.focus();
+        return;
+      }
+
+      if (pembimbing1Input.value.trim() === pembimbing2Input.value.trim()) {
+        showStatus("Pembimbing 1 dan Pembimbing 2 tidak boleh sama.", "error");
+        pembimbing2Input.focus();
+        return;
+      }
+
+      const data = new URLSearchParams();
+      data.append("nim", nimInput.value.trim());
+      data.append("nama", namaInput.value.trim());
+      data.append("judulSkripsi", document.getElementById("judulSkripsi").value.trim());
+      data.append("pembimbing1", pembimbing1Input.value.trim());
+      data.append("nidnPembimbing1", nidnPembimbing1Input.value.trim());
+      data.append("pembimbing2", pembimbing2Input.value.trim());
+      data.append("nidnPembimbing2", nidnPembimbing2Input.value.trim());
+      data.append("kaprodi", kaprodiInput.value.trim());
+      data.append("nidnKaprodi", nidnKaprodiInput.value.trim());
+
+      submitBtn.disabled = true;
+      showStatus("Mengirim pengajuan tugas akhir...", "info");
+
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: data,
+        mode: "no-cors"
+      })
+        .then(function () {
+          showStatus("Pengajuan berhasil dikirim. Silakan cek spreadsheet respons.", "success");
+          form.reset();
+        })
+        .catch(function () {
+          showStatus("Pengajuan gagal dikirim. Periksa koneksi internet dan URL Apps Script.", "error");
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+        });
+    });
+
+    loadMasterData();
+  </script>
+</body>
+</html>
