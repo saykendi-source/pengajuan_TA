@@ -195,6 +195,7 @@
     }
 
     input,
+    select,
     textarea {
       width: 100%;
       border: 1px solid rgba(255,255,255,0.62);
@@ -221,12 +222,32 @@
     }
 
     input:focus,
+    select:focus,
     textarea:focus {
       border-color: rgba(216, 255, 90, 0.95);
       background: rgba(255,255,255,0.66);
       box-shadow:
         0 0 0 4px rgba(216, 255, 90, 0.24),
         inset 0 1px 0 rgba(255,255,255,0.56);
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, rgba(23,35,27,.85) 50%), linear-gradient(135deg, rgba(23,35,27,.85) 50%, transparent 50%);
+      background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 44px;
+    }
+
+    select:invalid {
+      color: rgba(23, 35, 27, 0.46);
+    }
+
+    select option {
+      color: #17231b;
+      background: #ffffff;
     }
 
     input[readonly] {
@@ -378,20 +399,18 @@
         <header class="hero">
           <div class="hero-icon" aria-hidden="true">📝</div>
           <h1>Skripsi</h1>
-          <p class="subtitle">Halaman ini digunakan untuk pengajuan tugas akhir. Masukkan NIM, judul skripsi, dan data pembimbing.</p>
+          <p class="subtitle">Halaman ini digunakan untuk membuat surat pengantar tugas akhir. Setelah mengisi, selanjutnya silahkan kontak mas haris untuk mencetak.</p>
         </header>
 
         <form id="taForm">
           <section class="panel">
             <div class="panel-title">
               <h2>Data Mahasiswa</h2>
-              <span class="pill">Otomatis</span>
             </div>
 
             <div class="field">
               <label for="nim">NIM</label>
               <input id="nim" name="nim" type="text" list="nimList" placeholder="Masukkan NIM" autocomplete="off" required />
-              <span class="hint">Nama mahasiswa akan muncul otomatis jika NIM tersedia di TA Master Data.</span>
             </div>
 
             <div class="field">
@@ -407,41 +426,37 @@
 
           <section class="panel">
             <div class="panel-title">
-              <h2>Pembimbing</h2>
-              <span class="pill">Dosen</span>
+              <h2>Dosen Pembimbing</h2>
             </div>
 
             <div class="field">
-              <label for="pembimbing1">Pembimbing 1</label>
-              <input id="pembimbing1" name="pembimbing1" type="text" list="dosenList" placeholder="Ketik/pilih nama dosen" autocomplete="off" required />
-              <span class="hint">NIDN akan ikut terkirim otomatis, tetapi tidak ditampilkan pada formulir.</span>
+              <label for="pembimbing1">Dosen Pembimbing 1</label>
+              <select id="pembimbing1" name="pembimbing1" required>
+                <option value="">Memuat data dosen...</option>
+              </select>
             </div>
 
             <input id="nidnPembimbing1" name="nidnPembimbing1" type="hidden" required />
 
             <div class="field">
-              <label for="pembimbing2">Pembimbing 2</label>
-              <input id="pembimbing2" name="pembimbing2" type="text" list="dosenList" placeholder="Ketik/pilih nama dosen" autocomplete="off" required />
+              <label for="pembimbing2">Dosen Pembimbing 2</label>
+              <select id="pembimbing2" name="pembimbing2" required>
+                <option value="">Memuat data dosen...</option>
+              </select>
             </div>
 
             <input id="nidnPembimbing2" name="nidnPembimbing2" type="hidden" required />
-          </section>
-
-          <section class="panel">
-            <div class="panel-title">
-              <h2>Program Studi</h2>
-              <span class="pill">Kaprodi</span>
-            </div>
 
             <div class="field">
-              <label for="kaprodi">Kaprodi</label>
-              <input id="kaprodi" name="kaprodi" type="text" list="dosenList" placeholder="Ketik/pilih nama kaprodi" autocomplete="off" required />
+              <label for="kaprodi">Mengetahui Kaprodi</label>
+              <select id="kaprodi" name="kaprodi" required>
+                <option value="">Memuat data dosen...</option>
+              </select>
             </div>
 
             <input id="nidnKaprodi" name="nidnKaprodi" type="hidden" required />
 
             <datalist id="nimList"></datalist>
-            <datalist id="dosenList"></datalist>
 
             <div class="actions">
               <button id="submitBtn" type="submit">Kirim Pengajuan</button>
@@ -453,7 +468,7 @@
         </form>
 
         <a class="home-link" href="./">← Kembali ke Beranda</a>
-        <p class="footer-note">NIDN pembimbing dan kaprodi disembunyikan pada tampilan, tetapi tetap ikut tersimpan saat pengajuan dikirim.</p>
+        <p class="footer-note">NIDN dosen pembimbing dan kaprodi disembunyikan pada tampilan, tetapi tetap ikut tersimpan saat pengajuan dikirim.</p>
       </div>
     </section>
   </main>
@@ -468,6 +483,7 @@
     const nimInput = document.getElementById("nim");
     const namaInput = document.getElementById("nama");
     const nimList = document.getElementById("nimList");
+    const judulSkripsiInput = document.getElementById("judulSkripsi");
 
     const pembimbing1Input = document.getElementById("pembimbing1");
     const nidnPembimbing1Input = document.getElementById("nidnPembimbing1");
@@ -475,10 +491,10 @@
     const nidnPembimbing2Input = document.getElementById("nidnPembimbing2");
     const kaprodiInput = document.getElementById("kaprodi");
     const nidnKaprodiInput = document.getElementById("nidnKaprodi");
-    const dosenList = document.getElementById("dosenList");
 
     let mahasiswaMap = new Map();
     let dosenMap = new Map();
+    let allDosenItems = [];
 
     function showStatus(message, type = "info") {
       statusBox.textContent = message;
@@ -499,13 +515,39 @@
         .replaceAll("'", "&#039;");
     }
 
+    function normalizeText(value) {
+      return String(value || "").trim().replace(/\s+/g, " ");
+    }
+
+    function normalizeKey(value) {
+      return normalizeText(value).toLowerCase();
+    }
+
+    function isExampleData(value) {
+      const text = normalizeKey(value);
+      return /(^|\s)(contoh|sample|dummy|example)(\s|$)/i.test(text);
+    }
+
+    function setSelectLoading(selectElement, text = "Memuat data dosen...") {
+      selectElement.innerHTML = `<option value="">${escapeHtml(text)}</option>`;
+      selectElement.disabled = true;
+    }
+
+    function setAllDosenSelectsLoading() {
+      setSelectLoading(pembimbing1Input);
+      setSelectLoading(pembimbing2Input);
+      setSelectLoading(kaprodiInput);
+    }
+
     function loadMasterData() {
       if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PASTE_URL")) {
         showStatus("URL Apps Script belum diisi pada file HTML.", "error");
+        setAllDosenSelectsLoading();
         return;
       }
 
       showStatus("Memuat master data mahasiswa dan dosen...", "info");
+      setAllDosenSelectsLoading();
 
       const callbackName = "handleMasterData";
       const script = document.createElement("script");
@@ -522,42 +564,101 @@
         return;
       }
 
-      mahasiswaMap = new Map((payload.mahasiswa || []).map(item => [String(item.nim).trim(), String(item.nama).trim()]));
-      dosenMap = new Map((payload.dosen || []).map(item => [String(item.nama).trim(), String(item.nidn).trim()]));
+      const mahasiswaItems = (payload.mahasiswa || [])
+        .map(item => ({
+          nim: normalizeText(item.nim),
+          nama: normalizeText(item.nama)
+        }))
+        .filter(item => item.nim && item.nama && !isExampleData(item.nim) && !isExampleData(item.nama));
 
-      nimList.innerHTML = (payload.mahasiswa || [])
+      const dosenItems = (payload.dosen || [])
+        .map(item => ({
+          nama: normalizeText(item.dosen || item.nama),
+          nidn: normalizeText(item.nidn)
+        }))
+        .filter(item => item.nama && item.nidn && !isExampleData(item.nama) && !isExampleData(item.nidn));
+
+      const dosenUnikMap = new Map();
+      dosenItems.forEach(item => {
+        const key = normalizeKey(item.nama);
+        if (!dosenUnikMap.has(key)) {
+          dosenUnikMap.set(key, item);
+        }
+      });
+
+      const dosenUnik = Array.from(dosenUnikMap.values())
+        .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+
+      mahasiswaMap = new Map(mahasiswaItems.map(item => [item.nim, item.nama]));
+      dosenMap = new Map(dosenUnik.map(item => [item.nama, item.nidn]));
+      allDosenItems = dosenUnik;
+
+      nimList.innerHTML = mahasiswaItems
         .map(item => `<option value="${escapeHtml(item.nim)}">${escapeHtml(item.nama)}</option>`)
         .join("");
 
-      dosenList.innerHTML = (payload.dosen || [])
-        .map(item => `<option value="${escapeHtml(item.nama)}">${escapeHtml(item.nidn)}</option>`)
-        .join("");
+      renderDosenOptions();
 
-      showStatus(`Master data berhasil dimuat: ${mahasiswaMap.size} mahasiswa dan ${dosenMap.size} dosen.`, "success");
+      if (allDosenItems.length === 0) {
+        showStatus("Daftar dosen valid belum tersedia. Hapus data contoh pada TA Master Data, lalu isi nama dosen dan NIDN asli.", "error");
+        submitBtn.disabled = true;
+        return;
+      }
+
+      submitBtn.disabled = false;
+      showStatus(`Master data berhasil dimuat: ${mahasiswaMap.size} mahasiswa dan ${dosenMap.size} dosen valid.`, "success");
       setTimeout(hideStatus, 2200);
     };
 
     function updateNamaMahasiswa() {
-      const nim = nimInput.value.trim();
+      const nim = normalizeText(nimInput.value);
       namaInput.value = mahasiswaMap.get(nim) || "";
     }
 
-    function updateNidn(dosenInput, nidnInput) {
-      const namaDosen = dosenInput.value.trim();
+    function updateNidn(dosenSelect, nidnInput) {
+      const namaDosen = normalizeText(dosenSelect.value);
       nidnInput.value = dosenMap.get(namaDosen) || "";
+    }
+
+    function renderSelectOptions(selectElement, excludeName, placeholder) {
+      const oldValue = normalizeText(selectElement.value);
+      const excludeKey = normalizeKey(excludeName);
+      const availableItems = allDosenItems.filter(item => normalizeKey(item.nama) !== excludeKey);
+
+      const options = [`<option value="">${escapeHtml(placeholder)}</option>`]
+        .concat(availableItems.map(item => `<option value="${escapeHtml(item.nama)}">${escapeHtml(item.nama)}</option>`));
+
+      selectElement.innerHTML = options.join("");
+      selectElement.disabled = availableItems.length === 0;
+
+      const oldValueStillAvailable = availableItems.some(item => normalizeText(item.nama) === oldValue);
+      selectElement.value = oldValueStillAvailable ? oldValue : "";
+    }
+
+    function renderDosenOptions() {
+      const pembimbing1Terpilih = normalizeText(pembimbing1Input.value);
+      const pembimbing2Terpilih = normalizeText(pembimbing2Input.value);
+
+      renderSelectOptions(pembimbing1Input, pembimbing2Terpilih, "Pilih Dosen Pembimbing 1");
+      renderSelectOptions(pembimbing2Input, pembimbing1Terpilih, "Pilih Dosen Pembimbing 2");
+      renderSelectOptions(kaprodiInput, "", "Pilih Kaprodi");
+
+      updateNidn(pembimbing1Input, nidnPembimbing1Input);
+      updateNidn(pembimbing2Input, nidnPembimbing2Input);
+      updateNidn(kaprodiInput, nidnKaprodiInput);
     }
 
     nimInput.addEventListener("input", updateNamaMahasiswa);
 
-    pembimbing1Input.addEventListener("input", function () {
-      updateNidn(pembimbing1Input, nidnPembimbing1Input);
+    pembimbing1Input.addEventListener("change", function () {
+      renderDosenOptions();
     });
 
-    pembimbing2Input.addEventListener("input", function () {
-      updateNidn(pembimbing2Input, nidnPembimbing2Input);
+    pembimbing2Input.addEventListener("change", function () {
+      renderDosenOptions();
     });
 
-    kaprodiInput.addEventListener("input", function () {
+    kaprodiInput.addEventListener("change", function () {
       updateNidn(kaprodiInput, nidnKaprodiInput);
     });
 
@@ -567,6 +668,7 @@
         nidnPembimbing1Input.value = "";
         nidnPembimbing2Input.value = "";
         nidnKaprodiInput.value = "";
+        renderDosenOptions();
         hideStatus();
       }, 0);
     });
@@ -585,26 +687,32 @@
         return;
       }
 
-      if (!nidnPembimbing1Input.value.trim()) {
-        showStatus("NIDN Pembimbing 1 belum muncul. Pilih nama dosen dari master data.", "error");
+      if (!judulSkripsiInput.value.trim()) {
+        showStatus("Judul skripsi belum diisi.", "error");
+        judulSkripsiInput.focus();
+        return;
+      }
+
+      if (!pembimbing1Input.value || !nidnPembimbing1Input.value.trim()) {
+        showStatus("Pilih Dosen Pembimbing 1 dari daftar dosen yang tersedia.", "error");
         pembimbing1Input.focus();
         return;
       }
 
-      if (!nidnPembimbing2Input.value.trim()) {
-        showStatus("NIDN Pembimbing 2 belum muncul. Pilih nama dosen dari master data.", "error");
+      if (!pembimbing2Input.value || !nidnPembimbing2Input.value.trim()) {
+        showStatus("Pilih Dosen Pembimbing 2 dari daftar dosen yang tersedia.", "error");
         pembimbing2Input.focus();
         return;
       }
 
-      if (!nidnKaprodiInput.value.trim()) {
-        showStatus("NIDN Kaprodi belum muncul. Pilih nama kaprodi dari master data.", "error");
+      if (!kaprodiInput.value || !nidnKaprodiInput.value.trim()) {
+        showStatus("Pilih Kaprodi dari daftar dosen yang tersedia.", "error");
         kaprodiInput.focus();
         return;
       }
 
-      if (pembimbing1Input.value.trim() === pembimbing2Input.value.trim()) {
-        showStatus("Pembimbing 1 dan Pembimbing 2 tidak boleh sama.", "error");
+      if (normalizeKey(pembimbing1Input.value) === normalizeKey(pembimbing2Input.value)) {
+        showStatus("Dosen Pembimbing 1 dan Dosen Pembimbing 2 tidak boleh sama.", "error");
         pembimbing2Input.focus();
         return;
       }
@@ -612,7 +720,7 @@
       const data = new URLSearchParams();
       data.append("nim", nimInput.value.trim());
       data.append("nama", namaInput.value.trim());
-      data.append("judulSkripsi", document.getElementById("judulSkripsi").value.trim());
+      data.append("judulSkripsi", judulSkripsiInput.value.trim());
       data.append("pembimbing1", pembimbing1Input.value.trim());
       data.append("nidnPembimbing1", nidnPembimbing1Input.value.trim());
       data.append("pembimbing2", pembimbing2Input.value.trim());
